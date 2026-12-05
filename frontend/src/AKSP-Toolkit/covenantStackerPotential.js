@@ -1,6 +1,7 @@
-import { CORE_GROUP, getOperatorTier, getOperatorTraits } from "../data/versions.js";
+import { getOperatorTier, getOperatorTraits } from "../data/versions.js";
 import { HARMONY_COVENANT } from "../composables/useCovenantStats.js";
 import { RANKING_TIERS } from "./covenantWeights.js";
+import { stackedCovenantGroup } from "./lineupStacking.js";
 
 const bracketed = /【([^】]+)】/g;
 const capPattern = /(?:每场(?:战斗|作战)|每回合|每名干员每回合)?至多(?:叠加)?(\d+)层/;
@@ -74,7 +75,7 @@ export function rankCovenantStackers(version, pool, targets, limit, canField) {
       }
 
       for (const target of stackTargets) {
-        if (name === "旅骨" && version.id === "guicheng") {
+        if (name === "旅骨" && (version.ruleset ?? version.id) === "guicheng") {
           const recipient = [{ name: "海沫", price: 8 }, { name: "温蒂", price: 6 }]
             .find(({ name }) => pool.get(name)?.has(target) && field([...required, name]));
           if (recipient || memberships.has(target)) {
@@ -90,7 +91,7 @@ export function rankCovenantStackers(version, pool, targets, limit, canField) {
         const own = /自身(?:已激活|所属已激活|及|以及)|^(?:分别)?层数[+＋]/.test(text);
         const ally = /身前|身后|身后一格|身前一格|最右边|被召唤干员/.test(text);
         const benchTargets = /使整备区每名干员已激活/.test(text);
-        const allCore = /已激活的核心盟约层数[+＋]/.test(text) && version.covenants[target]?.group === CORE_GROUP;
+        const targetsGroup = stackedCovenantGroup(text) === version.covenants[target]?.group;
         const highest = /已激活且层数最多的盟约/.test(text);
         const indirect = ally || benchTargets || /所有【[^】]+】干员/.test(text);
         const recipients = eligible.filter((other) => other !== name && pool.get(other).has(target));
@@ -98,7 +99,7 @@ export function rankCovenantStackers(version, pool, targets, limit, canField) {
         const teammate = needsTeammate && recipients.find((other) => field([...required, other], reserve ? [name] : []));
         if (/每叠加\d+层/.test(text) && !/层数[+＋]|叠加等同/.test(text)) continue;
         if (needsTeammate && !teammate && !direct.length) continue;
-        if (!(direct.length || allCore || highest || benchTargets || (own && memberships.has(target)) || teammate
+        if (!(direct.length || targetsGroup || highest || benchTargets || (own && memberships.has(target)) || teammate
           || (named && /叠加等同/.test(text)))) continue;
         const lineup = teammate && !benchTargets ? [...required, teammate] : required;
         let layers = direct.length

@@ -1,4 +1,4 @@
-import { CORE_GROUP } from "../data/versions.js";
+import { CORE_GROUP, getGameVersion } from "../data/versions.js";
 import { getCovenantMemberThresholds } from "../composables/useCovenantStats.js";
 
 export const COVENANT_FUNCTIONS = [
@@ -72,8 +72,9 @@ const advancedByVersion = {
 export function getCovenantFunctions(versionId, name, level = 1, overrides = {}) {
   const custom = Object.hasOwn(overrides, name) ? overrides[name][level] : undefined;
   if (custom) return custom;
-  if (level > 1) return advancedByVersion[versionId]?.[name]?.[level] ?? [];
-  return baseByVersion[versionId]?.[name] ?? (Object.hasOwn(common, name) ? common[name] : []);
+  const ruleset = getGameVersion(versionId).ruleset ?? versionId;
+  if (level > 1) return advancedByVersion[ruleset]?.[name]?.[level] ?? [];
+  return baseByVersion[ruleset]?.[name] ?? (Object.hasOwn(common, name) ? common[name] : []);
 }
 
 export function additionalCovenantSortRank(tags) {

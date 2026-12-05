@@ -5,6 +5,7 @@ import CovenantPotentialMap from "../AKSP-Toolkit/CovenantPotentialMap.vue";
 import CovenantFunctionEditor from "../AKSP-Toolkit/CovenantFunctionEditor.vue";
 import { getCovenantFunctions, summarizeCovenantFunctions } from "../AKSP-Toolkit/covenantFunctions.js";
 import { analyzeCovenantPotential } from "../AKSP-Toolkit/covenantPotential.js";
+import { getStackableLineupCovenants } from "../AKSP-Toolkit/lineupStacking.js";
 import { getGameVersion } from "../data/versions.js";
 
 const operatorsWith = (memberships) => Object.fromEntries(Object.entries(memberships)
@@ -23,6 +24,20 @@ const version = {
 };
 
 describe("盟约适配分析", () => {
+  it("下半镜匠为已激活的附加盟约叠层，精锐也可在整备区生效", () => {
+    const lower = getGameVersion("guicheng-20261203");
+    const mirror = { name: "镜匠", promoted: false };
+    const active = ["炎", "精准", "调和"];
+    const stackable = (team, held) => getStackableLineupCovenants(lower, team, active, {}, held);
+    expect(stackable([mirror], [])).toEqual(new Set(["精准"]));
+    expect(stackable([], [{ name: "镜匠", normal: 1, promoted: 0 }])).toEqual(new Set());
+    expect(stackable([], [{ name: "镜匠", normal: 0, promoted: 1 }])).toEqual(new Set(["精准"]));
+    const analysis = analyzeCovenantPotential(lower, roster(lower), [], 8);
+    const [core, additional] = analysis.stackersFor("炎", 1, "精准");
+    expect(core.candidates.some(({ name }) => name === "镜匠")).toBe(false);
+    expect(additional.candidates.find(({ name }) => name === "镜匠")).toMatchObject({ layers: 1, reserve: true });
+  });
+
   it("逐条能激活不等于能同阵激活，也不会把池外人员计入", () => {
     const pool = [...roster(version), { name: "A" }];
     const small = analyzeCovenantPotential(version, pool, [], 4);
@@ -53,8 +68,8 @@ describe("盟约适配分析", () => {
     expect(side(report, "绝技")).toBeUndefined();
   });
 
-  it("两个版本的盟约都有独立分类，同一个盟约可计入多个功能", () => {
-    for (const id of ["mengyue", "guicheng"]) {
+  it("各版本的盟约都有分类，同一个盟约可计入多个功能", () => {
+    for (const id of ["mengyue", "guicheng", "guicheng-20261203"]) {
       for (const name of Object.keys(getGameVersion(id).covenants)) {
         expect(getCovenantFunctions(id, name).length, name).toBeGreaterThan(0);
       }

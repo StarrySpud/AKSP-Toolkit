@@ -14,6 +14,9 @@ import operatorsMengyue from "./operators.json";
 import covenantsGuicheng from "./covenants.guicheng.json";
 import operatorsGuicheng from "./operators.guicheng.json";
 import equipmentsGuicheng from "./equipment.guicheng.json";
+import covenantsGuicheng20261203 from "./covenants.guicheng-20261203.json";
+import operatorsGuicheng20261203 from "./operators.guicheng-20261203.json";
+import equipmentsGuicheng20261203 from "./equipment.guicheng-20261203.json";
 import selfOpConfig from "./selfOp.json";
 import {
   getMorphCovenant,
@@ -45,10 +48,10 @@ export const GAME_VERSIONS = [
   },
   {
     id: "guicheng",
-    label: "卫戍协议·规程",
-    shortLabel: "规程",
-    badge: "NEW",
-    desc: "当前赛季数据，新增乌萨斯 / 伊比利亚 / 莱塔尼亚、聚合等盟约",
+    label: "规程I上半",
+    shortLabel: "规程I上半",
+    badge: "",
+    desc: "规程上半干员数据库，共 143 名干员",
     source: "https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录",
     // 规程的甄选干员按阵营匹配核心盟约，匹配不到则分配「协防干员」
     selfOperatorStrategy: "faction",
@@ -58,6 +61,20 @@ export const GAME_VERSIONS = [
     covenants: covenantsGuicheng,
     operators: operatorsGuicheng,
     equipments: equipmentsGuicheng,
+  },
+  {
+    id: "guicheng-20261203",
+    label: "规程I下半",
+    shortLabel: "规程I下半",
+    badge: "NEW",
+    desc: "PRTS 2026-12-03 修订的干员数据库，共 144 名干员",
+    source: "https://prts.wiki/index.php?oldid=456741",
+    ruleset: "guicheng",
+    selfOperatorStrategy: "faction",
+    banStrategy: "faction",
+    covenants: covenantsGuicheng20261203,
+    operators: operatorsGuicheng20261203,
+    equipments: equipmentsGuicheng20261203,
   },
 ];
 

@@ -7,11 +7,17 @@ describe("App 冒烟测试", () => {
     const wrapper = mount(App, { attachTo: document.body });
     expect(wrapper.text()).toContain("卫戍协议练功房");
     expect(wrapper.text()).toContain("卫戍协议：盟约");
-    expect(wrapper.text()).toContain("卫戍协议·规程");
+    expect(wrapper.text()).toContain("规程I上半");
+    const lowerHalf = wrapper.findAll(".version-btn").find((btn) => btn.text().includes("规程I下半"));
+    await lowerHalf.trigger("click");
+    const lowerNames = wrapper.findAll(".op-unit .name-label").map((n) => n.text());
+    expect(lowerNames).toHaveLength(144);
+    expect(lowerNames).toContain("镜匠");
+    expect(lowerNames).not.toContain("矩");
 
     const guichengBtn = wrapper
       .findAll(".version-btn")
-      .find((btn) => btn.text().includes("规程"));
+      .find((btn) => btn.text().includes("规程I上半"));
     await guichengBtn.trigger("click");
 
     expect(wrapper.find(".version-btn.active").text()).toContain("规程");

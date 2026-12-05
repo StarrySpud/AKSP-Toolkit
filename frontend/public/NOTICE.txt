@@ -8,6 +8,7 @@ AKSP-Toolkit 网页版来源与授权
 
 Wiki 原创文字与资料：PRTS 明日方舟中文 Wiki 及对应页面贡献者。本项目把相关资料整理、增补为两个游戏版本的结构化数据。来自 PRTS 的原创部分及其改编沿用 CC BY-NC-SA 4.0。
 规程：https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录
+规程I下半干员数据库（2026-12-03）：https://prts.wiki/index.php?oldid=456741
 盟约：https://prts.wiki/w/卫戍协议：盟约/PRTS盟约记录
 PRTS 版权说明：https://prts.wiki/w/PRTS:版权
 CC BY-NC-SA 4.0：https://creativecommons.org/licenses/by-nc-sa/4.0/

@@ -53,6 +53,7 @@
 
   .version-options {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     padding: 4px;
     background: #1c1c1c;

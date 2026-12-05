@@ -1,5 +1,11 @@
-import { CORE_GROUP, getEffectiveOperatorCovenants, getOperatorTraits } from "../data/versions.js";
+import { ADDITIONAL_GROUP, CORE_GROUP, getEffectiveOperatorCovenants, getOperatorTraits } from "../data/versions.js";
 import { HARMONY_COVENANT } from "../composables/useCovenantStats.js";
+
+export function stackedCovenantGroup(text) {
+  if (/已激活的核心盟约层数[+＋]/.test(text)) return CORE_GROUP;
+  if (/已激活的附加盟约层数[+＋]/.test(text)) return ADDITIONAL_GROUP;
+  return null;
+}
 
 export function getStackableLineupCovenants(version, lineup, activeNames, layers, held = []) {
   const active = new Set(activeNames.filter((name) => name !== HARMONY_COVENANT));
@@ -10,6 +16,11 @@ export function getStackableLineupCovenants(version, lineup, activeNames, layers
   for (const { name } of lineup) remaining.set(name, (remaining.get(name) ?? 0) - 1);
   const bench = held.filter(({ name }) => remaining.get(name) > 0);
   const stackable = new Set();
+
+  function addGroup(group) {
+    if (!group) return;
+    for (const name of active) if (version.covenants[name]?.group === group) stackable.add(name);
+  }
 
   function addMemberships(pieces) {
     for (const piece of pieces) {
@@ -30,9 +41,7 @@ export function getStackableLineupCovenants(version, lineup, activeNames, layers
           if (active.has(name)) stackable.add(name);
         }
       }
-      if (/已激活的核心盟约层数[+＋]/.test(text)) {
-        for (const name of active) if (version.covenants[name]?.group === CORE_GROUP) stackable.add(name);
-      }
+      addGroup(stackedCovenantGroup(text));
       if (/已?激活且层数最多的盟约层数[+＋]/.test(text)) {
         for (const name of active) if ((layers[name] ?? 0) === maxLayers) stackable.add(name);
       }
@@ -46,6 +55,16 @@ export function getStackableLineupCovenants(version, lineup, activeNames, layers
         }
       }
       if (/使整备区每名干员已激活的盟约层数[+＋]/.test(text)) addMemberships(bench);
+    }
+  }
+  // 精锐镜匠在整备区也能给已激活的附加盟约叠层。
+  for (const piece of bench) {
+    const deployedPromoted = lineup.filter((op) => op.name === piece.name && op.promoted).length;
+    if (piece.promoted <= deployedPromoted) continue;
+    for (const trait of getOperatorTraits(piece.name, version)) {
+      if (trait.type === "持续叠加" && trait.upgraded?.includes("整备区也生效")) {
+        addGroup(stackedCovenantGroup(trait.upgraded));
+      }
     }
   }
   return stackable;

@@ -18,9 +18,30 @@ import SavedTeamsPanel from "../components/SavedTeamsPanel.vue";
 import TeamPanel from "../components/TeamPanel.vue";
 
 describe("游戏版本数据", () => {
-  it("应包含盟约与规程两个版本", () => {
-    expect(GAME_VERSIONS.map((v) => v.id)).toEqual(["mengyue", "guicheng"]);
+  it("盟约和规程上下半可单独选择", () => {
+    expect(GAME_VERSIONS.map((v) => v.label)).toEqual(["卫戍协议：盟约", "规程I上半", "规程I下半"]);
     expect(DEFAULT_VERSION_ID).toBe("mengyue");
+  });
+
+  it("下半的干员、盟约成员和装备数据独立于上半", () => {
+    const upper = getGameVersion("guicheng");
+    const lower = getGameVersion("guicheng-20261203");
+    expect(Object.keys(lower.operators)).toHaveLength(144);
+    for (const name of ["镜匠", "截云", "诗怀雅"]) {
+      expect(lower.operators[name]).toBeDefined();
+      expect(upper.operators[name]).toBeUndefined();
+    }
+    for (const name of ["矩", "乌有"]) {
+      expect(upper.operators[name]).toBeDefined();
+      expect(lower.operators[name]).toBeUndefined();
+    }
+    expect(lower.operators["星极"].promotionCopies).toBe(2);
+    expect(lower.equipments["维式重锤"]).not.toBe(upper.equipments["维式重锤"]);
+    for (const [name, covenant] of Object.entries(lower.covenants)) {
+      const members = Object.keys(lower.operators).filter((op) => lower.operators[op].covenants.includes(name));
+      expect(covenant.operators).toEqual(members);
+      expect(covenant).not.toBe(upper.covenants[name]);
+    }
   });
 
   it("首次打开默认选中规程", () => {

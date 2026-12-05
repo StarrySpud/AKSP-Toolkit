@@ -170,6 +170,16 @@ describe("useShareCode composable", () => {
     expect(parseCode(code).g).toBe("guicheng");
   });
 
+  it("restores lower-half recruits in their original version", () => {
+    const version = "guicheng-20261203";
+    const names = ["镜匠", "截云", "诗怀雅"];
+    const code = generateTeamCode({ name: "下半队", team: names }, version);
+    const restored = importTeam(parseCode(code));
+    expect(restored.version).toBe(version);
+    expect(restored.team.map((op) => op.name)).toEqual(names);
+    expect(restored.team.every((op) => !op.isSelfOperator)).toBe(true);
+  });
+
   it("should reject empty code", () => {
     expect(() => parseCode("")).toThrow("密语不能为空");
   });

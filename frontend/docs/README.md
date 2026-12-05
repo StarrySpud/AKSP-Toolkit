@@ -53,7 +53,8 @@
 1. `src/data/versions.js`：版本注册表，声明每个版本对应的盟约、干员数据与文案
 2. 各版本数据文件：
    - `covenants.json` / `operators.json`：卫戍协议：盟约
-   - `covenants.guicheng.json` / `operators.guicheng.json`：卫戍协议·规程
+   - `*.guicheng.json` 保存规程I上半的干员、盟约与装备。
+   - `*.guicheng-20261203.json` 保存规程I下半的独立数据。干员和盟约成员取自 2026-12-03 的干员表，盟约效果与装备复制自上半。 [PRTS 固定修订版](https://prts.wiki/index.php?oldid=456741)
 
 约定：
 

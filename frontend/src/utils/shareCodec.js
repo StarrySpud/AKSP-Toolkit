@@ -35,7 +35,7 @@ const FLAG_VERSION = 2;
 const ESCAPE_REF = 8191;
 
 /** 版本号 → 字节。只允许在末尾追加，不要重排 */
-const VERSION_CODES = ["mengyue", "guicheng"];
+const VERSION_CODES = ["mengyue", "guicheng", "guicheng-20261203"];
 
 const TIERS = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ"];
 const TIER_UNKNOWN = 13;
